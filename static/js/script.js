@@ -192,6 +192,9 @@ chatForm.addEventListener('submit', async (e) => {
 
     appendMessage(data.reply || 'I am your flower expert.', 'bot');
   } catch (error) {
-    appendMessage('I am your flower expert, but I could not reach the backend right now.', 'bot');
+    appendMessage(
+      error.message || 'I am your flower expert, but I could not reach the backend right now.',
+      'bot'
+    );
   }
 });

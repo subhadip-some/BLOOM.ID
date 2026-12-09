@@ -76,7 +76,8 @@ AGROMONITORING_API_KEY=your_agromonitoring_api_key
 Notes:
 - `HUGGINGFACEHUB_API_TOKEN` is required only for the flower expert chatbot.
 - `AGROMONITORING_API_KEY` is required for the weather feature.
-- If the model token or weather key is absent, the app will fall back to limited behavior instead of crashing.
+- If the chatbot token or client is unavailable, the chat endpoint returns a clear error. If both Hugging Face generation methods fail, check the server logs for the provider error.
+- If the weather key is absent, the weather feature is unavailable.
 
 ## Run Locally
 

@@ -3,13 +3,12 @@ import json
 import threading
 from urllib.parse import quote
 from urllib.request import Request, urlopen
-
+from dotenv import load_dotenv
 from flask import Flask, render_template, request, jsonify
 from PIL import Image
 import numpy as np
 
 try:
-    from dotenv import load_dotenv
     load_dotenv()
 except Exception:
     pass
@@ -145,10 +144,10 @@ def generate_flower_expert_reply(user_message, flower_name=None, weather_data=No
     model_name = os.getenv("HF_MODEL", "openai/gpt-oss-120b")
 
     if not token:
-        return "I’m your flower expert, but the Hugging Face token is missing. Please add HUGGINGFACEHUB_API_TOKEN to your environment."
+        raise RuntimeError("The Hugging Face token is missing. Please add HUGGINGFACEHUB_API_TOKEN to your environment.")
 
     if InferenceClient is None:
-        return "The Hugging Face client is not installed. Please install huggingface_hub to enable the chatbot."
+        raise RuntimeError("The Hugging Face client is not installed. Please install huggingface_hub to enable the chatbot.")
 
     flower_context = build_flower_explanation(flower_name) if flower_name else ""
     weather_context = build_weather_context(weather_data)
@@ -181,7 +180,11 @@ def generate_flower_expert_reply(user_message, flower_name=None, weather_data=No
             temperature=0.4,
         )
         return response.choices[0].message.content
-    except Exception:
+    except Exception as chat_error:
+        app.logger.warning(
+            "Hugging Face chat completion failed (%s); trying text generation",
+            type(chat_error).__name__,
+        )
         try:
             prompt = (
                 "You are a flower expert. "
@@ -196,8 +199,11 @@ def generate_flower_expert_reply(user_message, flower_name=None, weather_data=No
             )
             response = client.text_generation(prompt, max_new_tokens=220, temperature=0.4)
             return response.strip()
-        except Exception:
-            return prompt_context or "I’m your flower expert, but the model is temporarily unavailable. Try again in a moment."
+        except Exception as generation_error:
+            app.logger.exception("Hugging Face text-generation fallback failed")
+            raise RuntimeError(
+                "The flower expert is temporarily unavailable. Check the server logs for the Hugging Face error."
+            ) from generation_error
 
 
 def fetch_weather_json(url):
@@ -295,11 +301,15 @@ def chat():
 
     flower_name = payload.get("flower_name")
     weather_data = payload.get("weather_data")
-    reply = generate_flower_expert_reply(
-        user_message,
-        flower_name=flower_name,
-        weather_data=weather_data,
-    )
+    try:
+        reply = generate_flower_expert_reply(
+            user_message,
+            flower_name=flower_name,
+            weather_data=weather_data,
+        )
+    except RuntimeError as exc:
+        return jsonify({"error": str(exc)}), 503
+
     return jsonify({
         "reply": reply,
         "role": "flower expert",
