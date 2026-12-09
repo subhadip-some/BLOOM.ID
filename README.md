@@ -10,6 +10,20 @@ BLOOM.ID is a lightweight flower identification web app powered by a TensorFlow 
 - AI-powered flower advice via Hugging Face text generation/chat completions
 - Neo-brutalist UI with a playful botanical theme
 
+## Product Preview
+
+### Upload and explore
+
+The home screen brings flower uploads, local weather, and the flower expert chat together.
+
+![BLOOM.ID home screen with the flower upload area, local weather panel, and flower expert chat](assets/user_interface.png)
+
+### Identify a flower
+
+An example sunflower result with its predicted class, confidence score, and flower details.
+
+![BLOOM.ID showing a sunflower prediction, confidence score, flower details, and local weather](assets/user_interface2.png)
+
 ## Tech Stack
 
 - Python
@@ -29,6 +43,7 @@ BLOOM/
 ├── model/
 │   ├── flower_cnn.keras
 │   └── flower_cnn.tflite
+├── assets/                # Product screenshots
 ├── static/
 │   ├── css/
 │   └── js/
